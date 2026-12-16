@@ -513,6 +513,7 @@
     empHistorySortDir: 'desc',
     selectedCoEmployees: [],
     coEmpMenuOpen: false,
+    pendingReceipt: null,
     limitFilterBand: 'B04',
     limitFilterGrade: 'Grade 1',
     exportDateFrom: daysAgoISO(30),
@@ -551,6 +552,7 @@
   function resetDemoData() {
     state = createInitialState();
     uiState.selectedCoEmployees = [];
+    uiState.pendingReceipt = null;
     uiState.importErrors = null;
     uiState.importSuccessMsg = '';
     saveState();
@@ -1056,14 +1058,23 @@
               <input type="text" id="inp-guest-reason" class="rw-input" placeholder="e.g. Hospital distributor dinner" />
             </div>
 
-            <div>
+            <div class="col-span-2 lg:col-span-1">
               <label class="block text-xs font-semibold text-slate-700 mb-1">
                 Receipt <span id="lbl-receipt-req" class="text-slate-400 font-normal">(&gt; ${formatINR(state.settings.receiptThreshold)})</span>
               </label>
-              <input type="file" id="inp-receipt" class="rw-input pt-1 text-xs" accept="image/*,.pdf" />
-              <p class="text-[10px] text-slate-400 mt-0.5">Camera / PDF &bull; 5 MB</p>
+              <div class="flex gap-2">
+                <button type="button" id="btn-take-photo" class="btn btn-secondary flex-1 min-h-[44px] text-xs px-2">
+                  &#128247; Take Photo
+                </button>
+                <button type="button" id="btn-upload-file" class="btn btn-secondary flex-1 min-h-[44px] text-xs px-2">
+                  &#128196; Upload File / PDF
+                </button>
+              </div>
+              <input type="file" id="inp-receipt-camera" class="hidden" accept="image/*" capture="environment" />
+              <input type="file" id="inp-receipt-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png" />
+              <div id="receipt-preview-box" class="mt-1.5"></div>
             </div>
-            <div>
+            <div class="col-span-2 lg:col-span-1">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Remarks</label>
               <input type="text" id="inp-remarks" class="rw-input" placeholder="Optional trip or expense notes" />
             </div>
@@ -1173,8 +1184,35 @@
     catSelect.addEventListener('change', syncGuestMode);
     amtInput.addEventListener('input', syncReceiptLabel);
 
+    const camInput = document.getElementById('inp-receipt-camera');
+    const fileInput = document.getElementById('inp-receipt-file');
+    document.getElementById('btn-take-photo').addEventListener('click', () => camInput.click());
+    document.getElementById('btn-upload-file').addEventListener('click', () => fileInput.click());
+
+    const onReceiptPicked = (inputEl) => {
+      const f = inputEl.files && inputEl.files[0] ? inputEl.files[0] : null;
+      if (!f) return;
+      const errEl = document.getElementById('claim-form-error');
+      errEl.classList.add('hidden');
+      processReceiptFile(f, (result, errMsg) => {
+        if (errMsg) {
+          errEl.textContent = errMsg;
+          errEl.classList.remove('hidden');
+          inputEl.value = '';
+          return;
+        }
+        uiState.pendingReceipt = result;
+        renderReceiptPreview();
+      });
+    };
+
+    camInput.addEventListener('change', () => onReceiptPicked(camInput));
+    fileInput.addEventListener('change', () => onReceiptPicked(fileInput));
+    renderReceiptPreview();
+
     document.getElementById('btn-clear-form').addEventListener('click', () => {
       uiState.selectedCoEmployees = [];
+      uiState.pendingReceipt = null;
       render();
     });
 
@@ -1223,8 +1261,12 @@
     const remarks = document.getElementById('inp-remarks').value.trim();
     const guestName = document.getElementById('inp-guest-name').value.trim();
     const businessReason = document.getElementById('inp-guest-reason').value.trim();
-    const fileInput = document.getElementById('inp-receipt');
-    const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+    const receiptObj = uiState.pendingReceipt ? {
+      name: uiState.pendingReceipt.name,
+      type: uiState.pendingReceipt.type,
+      size: uiState.pendingReceipt.size,
+      dataUrl: uiState.pendingReceipt.dataUrl || ''
+    } : null;
 
     const today = todayISO();
     const minDate = daysAgoISO(state.settings.cutoffDays);
@@ -1244,18 +1286,8 @@
       if (!businessReason) return showError('Business Reason / Purpose is required for Guest / Special Expenditure.');
     }
 
-    if (amount > state.settings.receiptThreshold && !file) {
+    if (amount > state.settings.receiptThreshold && !receiptObj) {
       return showError(`A receipt attachment is mandatory for claims above ${formatINR(state.settings.receiptThreshold)}.`);
-    }
-
-    if (file) {
-      const isValidType = (file.type && file.type.startsWith('image/')) || /\.(pdf|jpe?g|png|webp|heic)$/i.test(file.name);
-      if (!isValidType) {
-        return showError('Unsupported file format. Only PDF and image files are accepted.');
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        return showError('Receipt file exceeds the maximum allowed size of 5 MB.');
-      }
     }
 
     const finalizeSubmission = (receiptObj) => {
@@ -1313,6 +1345,7 @@
 
         uiState.selectedCoEmployees = [];
         uiState.coEmpMenuOpen = false;
+        uiState.pendingReceipt = null;
         saveState();
         render();
         showToast(`Claim ${newId} submitted successfully.`, 'success');
@@ -1344,22 +1377,122 @@
       }
     };
 
-    if (file) {
+    finalizeSubmission(receiptObj);
+  }
+
+  function formatFileSize(bytes) {
+    if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function processReceiptFile(file, callback) {
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const isImage = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|heic)$/i.test(file.name);
+
+    if (!isPdf && !isImage) {
+      callback(null, 'Unsupported file format. Only PDF, JPG, and PNG files are accepted.');
+      return;
+    }
+
+    if (isPdf) {
+      if (file.size > 5 * 1024 * 1024) {
+        callback(null, 'PDF file exceeds the maximum allowed size of 5 MB.');
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        // Store dataUrl only if < 350 KB to keep localStorage responsive
-        const dataUrl = file.size <= 350 * 1024 ? reader.result : '';
-        finalizeSubmission({
+        callback({
           name: file.name,
-          type: file.type || 'application/octet-stream',
+          type: 'application/pdf',
           size: file.size,
-          dataUrl
-        });
+          dataUrl: file.size <= 350 * 1024 ? reader.result : '',
+          previewUrl: ''
+        }, null);
       };
+      reader.onerror = () => callback(null, 'Could not read the selected PDF file.');
       reader.readAsDataURL(file);
-    } else {
-      finalizeSubmission(null);
+      return;
     }
+
+    // Client-side Canvas resize (max 1600px width) & JPEG compression (quality 0.8)
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objUrl);
+      const maxWidth = 1600;
+      let targetW = img.naturalWidth || img.width;
+      let targetH = img.naturalHeight || img.height;
+      if (targetW > maxWidth) {
+        targetH = Math.round(targetH * (maxWidth / targetW));
+        targetW = maxWidth;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          callback(null, 'Failed to compress image.');
+          return;
+        }
+        if (blob.size > 5 * 1024 * 1024) {
+          callback(null, 'Compressed image still exceeds the maximum allowed size of 5 MB.');
+          return;
+        }
+        const jpgName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        callback({
+          name: jpgName,
+          type: 'image/jpeg',
+          size: blob.size,
+          dataUrl: blob.size <= 350 * 1024 ? dataUrl : '',
+          previewUrl: dataUrl
+        }, null);
+      }, 'image/jpeg', 0.8);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      callback(null, 'Could not decode the selected image file.');
+    };
+    img.src = objUrl;
+  }
+
+  function renderReceiptPreview() {
+    const box = document.getElementById('receipt-preview-box');
+    if (!box) return;
+    const r = uiState.pendingReceipt;
+    if (!r) {
+      box.innerHTML = '';
+      return;
+    }
+    const thumb = r.type === 'application/pdf'
+      ? '<span class="inline-flex items-center justify-center w-9 h-9 rounded bg-red-100 text-red-700 font-bold text-[10px] border border-red-200 shrink-0">PDF</span>'
+      : `<img src="${r.previewUrl || r.dataUrl}" alt="${esc(r.name)}" class="w-9 h-9 object-cover rounded border border-slate-300 shrink-0" />`;
+
+    box.innerHTML = `
+      <div class="flex items-center justify-between gap-2 p-2 bg-slate-50 border border-slate-300 rounded">
+        <div class="flex items-center gap-2 min-w-0">
+          ${thumb}
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-800 truncate">${esc(r.name)}</div>
+            <div class="text-[11px] text-slate-500">${esc(formatFileSize(r.size))}</div>
+          </div>
+        </div>
+        <button type="button" id="btn-remove-receipt" class="btn btn-secondary btn-xs shrink-0">Remove</button>
+      </div>
+    `;
+
+    document.getElementById('btn-remove-receipt').addEventListener('click', () => {
+      uiState.pendingReceipt = null;
+      const cam = document.getElementById('inp-receipt-camera');
+      const fil = document.getElementById('inp-receipt-file');
+      if (cam) cam.value = '';
+      if (fil) fil.value = '';
+      renderReceiptPreview();
+    });
   }
 
   // -------------------- Manager View (Team Approvals + Own Claims) --------------------
@@ -2694,6 +2827,7 @@
     document.getElementById('role-switcher').addEventListener('change', (e) => {
       state.activeRole = e.target.value;
       uiState.selectedCoEmployees = [];
+      uiState.pendingReceipt = null;
       uiState.coEmpMenuOpen = false;
       document.getElementById('notif-popover').classList.add('hidden');
       saveState();

@@ -604,19 +604,19 @@ body {
   .rw-select,
   .ts-wrapper.single:not(.compact-ts):not(.topbar-ts) .ts-control,
   .ts-wrapper.multi:not(.compact-ts) .ts-control {
-    min-height: 44px;
-    font-size: 14px;
+    min-height: 40px;
+    font-size: 13px;
   }
 
   .ts-wrapper.topbar-ts .ts-control {
-    min-height: 40px;
+    min-height: 38px;
   }
 
   #claim-entry-form .btn,
   #add-city-form .btn,
   #settings-form .btn,
   .modal-card .btn {
-    min-height: 44px;
+    min-height: 40px;
   }
 
   .modal-backdrop {

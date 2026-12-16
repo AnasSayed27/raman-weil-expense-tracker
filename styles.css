@@ -1,0 +1,625 @@
+/* Raman & Weil — Employee Expenditure Tracker (Interactive Prototype)
+   Excel-Style Tabular Design System */
+
+:root {
+  --rw-navy: #0f2942;
+  --rw-navy-light: #1e3a5f;
+  --rw-accent: #1d4ed8;
+  --rw-accent-hover: #1e40af;
+  --rw-bg: #f4f6f8;
+  --rw-surface: #ffffff;
+  --rw-grid-border: #cbd5e1;
+  --rw-grid-header: #f1f5f9;
+  --rw-grid-hover: #f8fafc;
+  --rw-text: #0f172a;
+  --rw-muted: #475569;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--rw-bg);
+  color: var(--rw-text);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sticky Top Demo Bar */
+.demo-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--rw-navy);
+  color: #ffffff;
+  border-bottom: 2px solid #0a1c2e;
+  box-shadow: 0 2px 6px rgba(15, 41, 66, 0.18);
+}
+
+/* Excel-Style Spreadsheet Table */
+.excel-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--rw-surface);
+  border: 1px solid var(--rw-grid-border);
+  border-radius: 4px;
+}
+
+.mobile-scroll-hint {
+  display: none;
+  font-size: 11px;
+  color: #64748b;
+  background: #f8fafc;
+  padding: 4px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: right;
+  font-weight: 500;
+}
+
+.excel-table th:first-child,
+.excel-table td:first-child {
+  position: sticky;
+  left: 0;
+  box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+}
+
+.excel-table thead th:first-child {
+  z-index: 5;
+  background-color: var(--rw-grid-header);
+}
+
+.excel-table tbody td:first-child {
+  z-index: 3;
+  background-color: #ffffff;
+}
+
+.excel-table tbody tr:nth-child(even) td:first-child {
+  background-color: #fafbfc;
+}
+
+.excel-table tbody tr:hover td:first-child {
+  background-color: #eef4ff;
+}
+
+.excel-table tfoot td:first-child {
+  z-index: 4;
+  background-color: #f1f5f9;
+}
+
+.excel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.excel-table thead th {
+  background-color: var(--rw-grid-header);
+  color: #1e293b;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-bottom: 2px solid #94a3b8;
+  border-right: 1px solid var(--rw-grid-border);
+  user-select: none;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.excel-table thead th:last-child {
+  border-right: none;
+}
+
+.excel-table tbody td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.excel-table tbody td:last-child {
+  border-right: none;
+}
+
+.excel-table tbody tr:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+.excel-table tbody tr:hover {
+  background-color: #eef4ff;
+}
+
+.excel-table tfoot td {
+  background-color: #f1f5f9;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-top: 2px solid #94a3b8;
+  border-right: 1px solid var(--rw-grid-border);
+}
+
+/* Strict Alignment Classes */
+.col-text {
+  text-align: left !important;
+}
+
+.col-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.wrap-cell {
+  white-space: normal;
+  min-width: 160px;
+  max-width: 260px;
+}
+
+/* Sortable Header */
+.sortable-th {
+  cursor: pointer;
+}
+
+.sortable-th:hover {
+  background-color: #e2e8f0 !important;
+}
+
+/* Form Controls */
+.rw-input,
+.rw-select {
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.rw-input:focus,
+.rw-select:focus {
+  outline: none;
+  border-color: var(--rw-accent);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+}
+
+.rw-input-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+.rw-inline-input,
+.rw-inline-select {
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  font-size: 12px;
+  background: #ffffff;
+}
+
+/* Status & Warning Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+
+.badge-pending {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fde047;
+}
+
+.badge-approved {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.badge-rule {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.badge-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.badge-overlimit {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+
+.badge-within {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.badge-guest {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border-color: #d8b4fe;
+}
+
+.badge-dup {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #f87171;
+  cursor: pointer;
+}
+
+.badge-dup:hover {
+  background: #fee2e2;
+}
+
+.badge-locked {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.12s, border-color 0.12s, opacity 0.12s;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--rw-accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--rw-accent-hover);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.btn-approve {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: #166534;
+}
+
+.btn-rule {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.btn-rule:hover:not(:disabled) {
+  background: #1e40af;
+}
+
+.btn-reject {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.btn-xs {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 2px solid #cbd5e1;
+  margin-bottom: 14px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+  margin-bottom: -2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tab-btn.active {
+  background: #ffffff;
+  color: var(--rw-navy);
+  border-color: #cbd5e1;
+  border-bottom: 2px solid #ffffff;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+  width: 100%;
+  max-width: min(560px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-card-lg {
+  max-width: min(760px, 95vw);
+}
+
+/* Multi-select dropdown panel */
+.multiselect-wrap {
+  position: relative;
+}
+
+.multiselect-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  max-height: 210px;
+  overflow-y: auto;
+  margin-top: 2px;
+}
+
+.multiselect-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.multiselect-item:hover {
+  background: #eff6ff;
+}
+
+/* Notification popover */
+.notif-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 360px;
+  max-width: 92vw;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+  z-index: 50;
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast-item {
+  background: #0f2942;
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+  border-left: 4px solid #38bdf8;
+  max-width: 380px;
+}
+
+.toast-item.toast-error {
+  border-left-color: #f87171;
+}
+
+.toast-item.toast-success {
+  border-left-color: #4ade80;
+}
+
+/* Tom Select & Flatpickr Compact Corporate Overrides */
+.ts-wrapper.rw-select,
+.ts-wrapper.rw-inline-select,
+.ts-wrapper.topbar-ts {
+  border: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+.ts-wrapper.single .ts-control,
+.ts-wrapper.multi .ts-control {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 12.5px;
+  box-shadow: none;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.ts-wrapper.compact-ts .ts-control {
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 12px;
+  border-radius: 3px;
+}
+
+.ts-wrapper.topbar-ts {
+  min-width: 280px;
+}
+
+.ts-wrapper.topbar-ts .ts-control,
+.ts-wrapper.topbar-ts.focus .ts-control,
+.ts-wrapper.topbar-ts.input-active .ts-control {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.ts-wrapper.topbar-ts .ts-control > .item,
+.ts-wrapper.topbar-ts .ts-control input {
+  color: #ffffff !important;
+}
+
+.ts-dropdown {
+  z-index: 80 !important;
+  font-size: 12.5px;
+  border-color: #94a3b8;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  max-width: calc(100vw - 16px) !important;
+}
+
+.ts-dropdown .option.active {
+  background-color: #eff6ff;
+  color: #1e40af;
+}
+
+.flatpickr-calendar {
+  z-index: 85 !important;
+  font-size: 12.5px;
+  max-width: calc(100vw - 16px) !important;
+}
+
+/* Mobile Responsive Overrides (< 768px, tested down to 360px) */
+@media (max-width: 767px) {
+  .demo-topbar-controls {
+    width: 100%;
+  }
+
+  .demo-role-wrap {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .ts-wrapper.topbar-ts {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .tab-btn {
+    margin-bottom: 0;
+  }
+
+  #app-main,
+  #admin-tab-body,
+  #mgr-tab-body,
+  .excel-table-wrap {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .mobile-scroll-hint {
+    display: block;
+  }
+
+  .rw-input,
+  .rw-select,
+  .ts-wrapper.single:not(.compact-ts):not(.topbar-ts) .ts-control,
+  .ts-wrapper.multi:not(.compact-ts) .ts-control {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .ts-wrapper.topbar-ts .ts-control {
+    min-height: 40px;
+  }
+
+  #claim-entry-form .btn,
+  #add-city-form .btn,
+  #settings-form .btn,
+  .modal-card .btn {
+    min-height: 44px;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raman &amp; Weil — Employee Expenditure Tracker (Interactive Prototype)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" />
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <!-- Sticky Top Demo Bar -->
+  <header class="demo-topbar">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center font-bold text-sm tracking-tight text-white shrink-0">
+          R&amp;W
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-semibold leading-tight text-white">
+            Raman &amp; Weil — Employee Expenditure Tracker (Interactive Prototype)
+          </h1>
+          <p class="text-[11px] text-slate-300 leading-tight">
+            Workflow Review Demo &bull; Browser-Local State &bull; No Backend Required
+          </p>
+        </div>
+      </div>
+
+      <div class="demo-topbar-controls flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Role Switcher Dropdown -->
+        <div class="demo-role-wrap flex items-center gap-1.5">
+          <label for="role-switcher" class="text-xs text-slate-300 font-medium hidden sm:inline">Active Role:</label>
+          <select id="role-switcher" class="bg-slate-800 text-white border border-slate-600 rounded px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-blue-400">
+            <option value="5201">Employee (L4 — 5201 Ishwar Behera, Band B04)</option>
+            <option value="4435">L3 Manager (4435 Satish Kshatriya, Band B03)</option>
+            <option value="3423">L2 Manager (3423 Rajesh Menon, Band B02)</option>
+            <option value="2898">L1 Manager (2898 Vikram Joshi, Band B01)</option>
+            <option value="ADMIN">Admin (Finance &amp; Policy Admin)</option>
+          </select>
+        </div>
+
+        <!-- Preview Login Screen -->
+        <button id="btn-preview-login" type="button" class="btn bg-slate-700 hover:bg-slate-600 text-white border-slate-500 text-xs">
+          Preview Login Screen
+        </button>
+
+        <!-- Notification Bell -->
+        <div class="relative" id="notif-wrapper">
+          <button id="btn-notif" type="button" class="btn bg-slate-800 hover:bg-slate-700 text-white border-slate-600 relative px-2.5 py-1.5" title="In-App Alerts">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="notif-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center">0</span>
+          </button>
+          <div id="notif-popover" class="notif-popover hidden"></div>
+        </div>
+
+        <!-- Reset Demo Data -->
+        <button id="btn-reset-demo" type="button" class="btn bg-amber-600 hover:bg-amber-700 text-white text-xs">
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="app-main" class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4"></main>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="toast-container"></div>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>
